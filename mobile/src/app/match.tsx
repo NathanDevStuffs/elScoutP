@@ -107,7 +107,24 @@ export default function MatchScreen() {
     <K extends keyof Draft>(key: K) =>
     (v: Draft[K]) =>
       setForm((f) => ({ ...f, [key]: v }));
-  const setCount = (key: CountKey) => (v: number) => setForm((f) => ({ ...f, counts: { ...f.counts, [key]: v } }));
+  // Successful can never be higher than attempted: raising "successful" past it
+  // raises "attempted" too, and lowering "attempted" below it lowers "successful".
+  const PAIRS: Partial<Record<CountKey, { att: CountKey; succ: CountKey }>> = {
+    nAtt: { att: 'nAtt', succ: 'nSucc' },
+    nSucc: { att: 'nAtt', succ: 'nSucc' },
+    pAtt: { att: 'pAtt', succ: 'pSucc' },
+    pSucc: { att: 'pAtt', succ: 'pSucc' },
+  };
+  const setCount = (key: CountKey) => (v: number) =>
+    setForm((f) => {
+      const counts = { ...f.counts, [key]: v };
+      const pair = PAIRS[key];
+      if (pair) {
+        if (key === pair.succ && counts[pair.att] < v) counts[pair.att] = v;
+        if (key === pair.att && counts[pair.succ] > v) counts[pair.succ] = v;
+      }
+      return { ...f, counts };
+    });
 
   // Editing a queued sheet: the sheet being edited, and the scout's own draft to put back after.
   const [editing, setEditing] = useState<ScoutRecord | null>(null);
