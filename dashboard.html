@@ -143,10 +143,162 @@
 
   <canvas id="scanCanvas" hidden></canvas>
 
+  <!-- Floating Mobile Bottom Bar (Setup, Pit, Match, Queue, Dashboard) -->
+  <nav class="bottom-bar-wrap" aria-label="Primary navigation">
+    <div id="bottomBarShell" class="bottom-bar-shell">
+      <div id="slidingPill" class="sliding-pill" aria-hidden="true"></div>
+
+      <button class="tab-btn" type="button" data-tab="setup" data-href="index.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" />
+        </svg>
+        <span class="tab-label">Setup</span>
+      </button>
+
+      <button class="tab-btn" type="button" data-tab="pit" data-href="pit.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path
+            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+        </svg>
+        <span class="tab-label">Pit</span>
+      </button>
+
+      <button class="tab-btn" type="button" data-tab="match" data-href="match.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="6" width="20" height="12" rx="4" />
+          <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01" />
+        </svg>
+        <span class="tab-label">Match</span>
+      </button>
+
+      <button class="tab-btn" type="button" data-tab="queue" data-href="queue.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v3" />
+        </svg>
+        <span class="tab-label">Queue</span>
+      </button>
+
+      <button class="tab-btn" type="button" data-tab="dashboard" data-href="dashboard.html" aria-current="page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1.5" />
+          <rect x="14" y="3" width="7" height="5" rx="1.5" />
+          <rect x="14" y="12" width="7" height="9" rx="1.5" />
+          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+        </svg>
+        <span class="tab-label">Dashboard</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- QR decoder for browsers without a built-in one (e.g. Chrome on Windows, Firefox, older iPhones) -->
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="js/game-config.js" defer></script>
   <script src="js/common.js" defer></script>
   <script src="js/dashboard.js" defer></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      const shell = document.getElementById("bottomBarShell");
+      const pill = document.getElementById("slidingPill");
+      if (!shell || !pill) return;
+      const tabs = Array.from(shell.querySelectorAll(".tab-btn"));
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let activeIdx = Math.max(0, tabs.findIndex((t) => t.getAttribute("aria-current") === "page"));
+      let dragging = false;
+      let startX = 0;
+      let startPillX = 0;
+      let tabWidth = 0;
+
+      function layoutPill(animate) {
+        const innerWidth = shell.clientWidth - 12;
+        tabWidth = innerWidth / tabs.length;
+        pill.style.width = `${tabWidth - 4}px`;
+        const targetX = activeIdx * tabWidth;
+        if (window.gsap && animate && !reduced) {
+          gsap.to(pill, { x: targetX, scaleX: 1, scaleY: 1, duration: 0.35, ease: "back.out(1.4)" });
+        } else {
+          pill.style.transform = `translateX(${targetX}px)`;
+        }
+      }
+
+      function setHovered(idx) {
+        tabs.forEach((btn, i) => btn.classList.toggle("is-hovered", i === idx));
+      }
+
+      shell.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startX = e.clientX;
+        startPillX = activeIdx * tabWidth;
+        shell.setPointerCapture(e.pointerId);
+        if (window.gsap && !reduced) {
+          gsap.to(pill, { scaleX: 1.08, scaleY: 0.92, duration: 0.16, ease: "power2.out" });
+        }
+      });
+
+      shell.addEventListener("pointermove", (e) => {
+        if (!dragging || tabWidth <= 0) return;
+        const dx = e.clientX - startX;
+        const maxOffset = (tabs.length - 1) * tabWidth;
+        const clampedX = Math.max(0, Math.min(maxOffset, startPillX + dx));
+        if (window.gsap) {
+          gsap.set(pill, { x: clampedX });
+        } else {
+          pill.style.transform = `translateX(${clampedX}px)`;
+        }
+        const nearest = Math.max(0, Math.min(tabs.length - 1, Math.round(clampedX / tabWidth)));
+        setHovered(nearest);
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        const dx = e.clientX - startX;
+        let targetIdx = activeIdx;
+        if (Math.abs(dx) < 6) {
+          const rect = shell.getBoundingClientRect();
+          const relX = e.clientX - rect.left - 6;
+          targetIdx = Math.max(0, Math.min(tabs.length - 1, Math.floor(relX / tabWidth)));
+        } else {
+          const maxOffset = (tabs.length - 1) * tabWidth;
+          const clampedX = Math.max(0, Math.min(maxOffset, startPillX + dx));
+          targetIdx = Math.max(0, Math.min(tabs.length - 1, Math.round(clampedX / tabWidth)));
+        }
+        const prevIdx = activeIdx;
+        activeIdx = targetIdx;
+        tabs.forEach((btn, i) => {
+          if (i === activeIdx) btn.setAttribute("aria-current", "page");
+          else btn.removeAttribute("aria-current");
+        });
+        setHovered(activeIdx);
+        layoutPill(true);
+        const href = tabs[activeIdx] && tabs[activeIdx].dataset.href;
+        if (href && activeIdx !== prevIdx) {
+          setTimeout(() => {
+            window.location.href = href;
+          }, reduced ? 0 : 220);
+        }
+      }
+
+      shell.addEventListener("pointerup", endDrag);
+      shell.addEventListener("pointercancel", () => {
+        dragging = false;
+        setHovered(activeIdx);
+        layoutPill(true);
+      });
+
+      window.addEventListener("resize", () => layoutPill(false));
+      setHovered(activeIdx);
+      layoutPill(false);
+    });
+  </script>
 </body>
 </html>
