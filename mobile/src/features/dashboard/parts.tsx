@@ -71,6 +71,31 @@ export function StatChip({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** "Covers our Auto" / "Disabled in 2 of 5" pill: green dot for a plus, amber for a worry. */
+export function Reason({ label, warn }: { label: string; warn?: boolean }) {
+  const { c } = useTheme();
+  const tone = warn ? c.warn : c.ok;
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: 999,
+        borderWidth: 1,
+        borderColor: c.border,
+        backgroundColor: c.surface2,
+      }}>
+      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: tone }} />
+      <T size={12} w={500} color={warn ? c.warn : c.text}>
+        {label}
+      </T>
+    </View>
+  );
+}
+
 /** Label … value rows (website `.kv`). */
 export function KeyValues({ rows }: { rows: { label: string; value: string; tone?: string }[] }) {
   const { c } = useTheme();

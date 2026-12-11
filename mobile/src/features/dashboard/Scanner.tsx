@@ -99,7 +99,7 @@ export function ScannerCard() {
   const importPaste = () => {
     if (!paste.trim()) return toast('Paste the QR code text first', 'warn');
     const res = importText(paste);
-    if (res.added || res.dupes) setPaste('');
+    if (res.added || res.updated || res.dupes) setPaste('');
   };
 
   const ring = flash ? { ok: c.ok, dup: c.warn, bad: c.bad }[flash] : null;

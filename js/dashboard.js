@@ -60,18 +60,29 @@
   /** Import text from any source. Returns counts. */
   function importText(text, { quiet = false } = {}) {
     const { records, errors } = S.parsePayload(text);
-    const known = new Set(state.records.map((r) => r.id));
+    const known = new Map(state.records.map((r, i) => [r.id, i]));
     let added = 0;
+    let updated = 0;
     let dupes = 0;
     let lastAdded = null;
+    let lastUpdated = null;
 
     for (const r of records) {
       if (known.has(r.id)) {
+        const i = known.get(r.id);
+        // Same sheet edited later in the app's QR Queue: swap in the new copy.
+        if ((r.edited || 0) > (state.records[i].edited || 0)) {
+          state.records[i] = r;
+          lastUpdated = r;
+          updated++;
+          if (!quiet) addLog("ok", `Updated: ${describe(r)}`);
+          continue;
+        }
         dupes++;
         if (!quiet) addLog("dup", `Already have: ${describe(r)}`);
         continue;
       }
-      known.add(r.id);
+      known.set(r.id, state.records.length);
       state.records.push(r);
       lastAdded = r;
       added++;
@@ -79,18 +90,19 @@
     }
     for (const e of errors) addLog("bad", e);
 
-    if (added) {
+    if (added || updated) {
       saveState();
       render();
     }
 
-    const outcome = added ? "ok" : errors.length ? "bad" : "dup";
+    const outcome = added || updated ? "ok" : errors.length ? "bad" : "dup";
     if (!quiet) {
       if (added) S.toast(added === 1 ? `Added ${describe(lastAdded)}` : `Added ${added} records`, "ok");
+      else if (updated) S.toast(updated === 1 ? `Updated ${describe(lastUpdated)}` : `Updated ${updated} records`, "ok");
       else if (dupes) S.toast("Already scanned — skipped", "warn");
       else S.toast(errors[0] || "Nothing to import", "bad");
     }
-    return { added, dupes, errors: errors.length, outcome };
+    return { added, updated, dupes, errors: errors.length, outcome };
   }
 
   // ============================================================

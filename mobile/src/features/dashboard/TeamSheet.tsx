@@ -4,7 +4,8 @@ import { Modal, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MATCH_FIELDS, PHASES, PIT_FIELDS } from '@/config/game';
-import { KeyValues, Muted, Tag } from '@/features/dashboard/parts';
+import { KeyValues, Muted, Reason, Tag } from '@/features/dashboard/parts';
+import { allianceView, type Fit } from '@/lib/alliance';
 import { confirmAsync } from '@/lib/confirm';
 import { describe, formatValue, type ScoutRecord } from '@/lib/records';
 import { fieldStat, fmt, type TeamStats } from '@/lib/stats';
@@ -29,6 +30,8 @@ export function TeamSheet({
 }) {
   const { c } = useTheme();
   const t = team === null ? undefined : teams.find((x) => x.team === team);
+  const fits = t && t.team !== ourTeam ? allianceView(teams, ourTeam).fits : [];
+  const rank = t ? fits.findIndex((f) => f.team === t.team) : -1;
 
   return (
     <Modal
@@ -40,13 +43,27 @@ export function TeamSheet({
       onRequestClose={onClose}>
       {/* own toast layer: the modal sits above the app's one */}
       <ToastProvider>
-        <View style={{ flex: 1, backgroundColor: c.bg }}>{t ? <SheetBody t={t} isUs={t.team === ourTeam} onClose={onClose} /> : null}</View>
+        <View style={{ flex: 1, backgroundColor: c.bg }}>{t ? <SheetBody t={t} isUs={t.team === ourTeam} fit={fits[rank]} rank={rank} of={fits.length} onClose={onClose} /> : null}</View>
       </ToastProvider>
     </Modal>
   );
 }
 
-function SheetBody({ t, isUs, onClose }: { t: TeamStats; isUs: boolean; onClose: () => void }) {
+function SheetBody({
+  t,
+  isUs,
+  fit,
+  rank,
+  of,
+  onClose,
+}: {
+  t: TeamStats;
+  isUs: boolean;
+  fit?: Fit;
+  rank: number;
+  of: number;
+  onClose: () => void;
+}) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useToast();
@@ -113,6 +130,40 @@ function SheetBody({ t, isUs, onClose }: { t: TeamStats; isUs: boolean; onClose:
                 </View>
               ))}
             </Grid>
+
+            {fit ? (
+              <Section title="As our alliance partner">
+                <View style={{ padding: 14, gap: 10, borderRadius: radius.md, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                    <T size={14} w={600}>
+                      {`#${rank + 1} of ${of} picks`}
+                    </T>
+                    <T size={13} color="text2">
+                      {fit.projected !== null ? (
+                        <>
+                          With us: <T size={13} w={700} mono>{`~${fmt(fit.projected, 0)} pts`}</T> ·{' '}
+                        </>
+                      ) : null}
+                      Fit <T size={13} w={700} mono>{fmt(fit.fit)}</T>
+                    </T>
+                  </View>
+                  {fit.strengths.length || fit.warnings.length ? (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                      {fit.strengths.map((s) => (
+                        <Reason key={s} label={s} />
+                      ))}
+                      {fit.warnings.map((s) => (
+                        <Reason key={s} label={s} warn />
+                      ))}
+                    </View>
+                  ) : (
+                    <T size={13} color="text2">
+                      Nothing stands out either way yet.
+                    </T>
+                  )}
+                </View>
+              </Section>
+            ) : null}
 
             <Section title="Matches">
               <View style={{ borderRadius: radius.md, borderWidth: 1, borderColor: c.border, overflow: 'hidden', backgroundColor: c.surface }}>

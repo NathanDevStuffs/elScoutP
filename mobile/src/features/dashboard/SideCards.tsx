@@ -48,7 +48,7 @@ export function ScanLogCard() {
               key={e.id}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
               accessible
-              accessibilityLabel={`${said[e.status]}: ${e.text}, ${clockTime(e.at)}`}>
+              accessibilityLabel={`${e.text.startsWith('Updated:') ? '' : `${said[e.status]}: `}${e.text}, ${clockTime(e.at)}`}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot[e.status] }} />
               <T size={13} style={{ flex: 1 }} numberOfLines={2}>
                 {e.text}
@@ -111,9 +111,13 @@ export function ExportsCard() {
     }
     if (text === null) return;
     const res = importText(text, { quiet: true });
-    if (!res.added && !res.dupes) return toast('That file isn’t a scouting backup', 'bad');
-    addLog(res.added ? 'ok' : 'dup', `Backup: ${res.added} added, ${res.dupes} already here${res.errors ? `, ${res.errors} unreadable` : ''}`);
-    toast(`Merged backup: ${res.added} new record${res.added === 1 ? '' : 's'}`, res.added ? 'ok' : 'warn');
+    if (!res.added && !res.updated && !res.dupes) return toast('That file isn’t a scouting backup', 'bad');
+    const upd = res.updated ? `, ${res.updated} updated` : '';
+    addLog(
+      res.added || res.updated ? 'ok' : 'dup',
+      `Backup: ${res.added} added${upd}, ${res.dupes} already here${res.errors ? `, ${res.errors} unreadable` : ''}`,
+    );
+    toast(`Merged backup: ${res.added} new record${res.added === 1 ? '' : 's'}${upd}`, res.added || res.updated ? 'ok' : 'warn');
   };
 
   const toggleSample = () => {

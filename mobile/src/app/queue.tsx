@@ -1,7 +1,8 @@
 /*
  * QR Queue — the sheets saved on this phone, shown as QR codes for the
  * scouting lead's Dashboard to scan. (The website's queue.html is still an
- * empty page; this is the working version.)
+ * empty page; this is the working version.) "Edit" reopens a sheet in its form;
+ * saving there replaces the code here, and the Dashboard swaps in the new copy.
  */
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
@@ -119,7 +120,13 @@ export default function QueueScreen() {
                     {shortTitle(current.record)}
                   </T>
                   <T size={13} color="text2" numberOfLines={1}>
-                    {[current.record.scout, timeAgo(current.createdAt)].filter(Boolean).join(' · ')}
+                    {[
+                      current.record.scout,
+                      timeAgo(current.createdAt),
+                      current.record.edited ? `edited ${timeAgo(current.record.edited * 1000)}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </T>
                 </View>
                 <StatusPill scanned={!!current.scannedAt} />
@@ -160,15 +167,31 @@ export default function QueueScreen() {
                 />
               </View>
 
+              {current.scannedAt ? (
+                <Button label="Not scanned yet" block onPress={() => setScanned(current.id, false)} />
+              ) : (
+                <Button label="Mark as scanned" icon="check" variant="accent" block onPress={() => markScanned(current)} />
+              )}
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                {current.scannedAt ? (
-                  <Button label="Not scanned yet" style={{ flex: 1 }} onPress={() => setScanned(current.id, false)} />
-                ) : (
-                  <Button label="Mark as scanned" icon="check" variant="accent" style={{ flex: 1 }} onPress={() => markScanned(current)} />
-                )}
-                <IconButton icon="copy" label="Copy the code's text" size={48} onPress={async () => {
-                  toast((await copyText(current.wire)) ? 'Code text copied — paste it on the Dashboard' : 'Copy failed', 'ok');
-                }} />
+                <Button
+                  label="Edit sheet"
+                  icon="edit"
+                  style={{ flex: 1 }}
+                  onPress={() =>
+                    router.navigate({
+                      pathname: current.record.kind === 'match' ? '/match' : '/pit',
+                      params: { edit: current.id, t: String(Date.now()) },
+                    })
+                  }
+                />
+                <IconButton
+                  icon="copy"
+                  label="Copy the code's text"
+                  size={48}
+                  onPress={async () => {
+                    toast((await copyText(current.wire)) ? 'Code text copied — paste it on the Dashboard' : 'Copy failed', 'ok');
+                  }}
+                />
                 <IconButton icon="trash" label="Delete this sheet" size={48} color={c.bad} onPress={() => remove(current)} />
               </View>
               <T size={12} color="text3" center>

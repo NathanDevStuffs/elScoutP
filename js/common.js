@@ -94,6 +94,9 @@
       notes: clip(raw.c ?? raw.notes, 1000),
       data: {},
     };
+    // "e": when the sheet was last edited in the app's QR Queue (a newer edit replaces the old copy)
+    const edited = toInt(raw.e ?? raw.edited);
+    if (edited && edited > 0) rec.edited = edited;
 
     if (kind === "match") {
       rec.match = toInt(raw.m ?? raw.match);
@@ -122,6 +125,7 @@
     if (rec.scout) out.s = rec.scout;
     if (rec.event) out.ev = rec.event;
     out.ts = rec.ts || Math.floor(Date.now() / 1000);
+    if (rec.edited) out.e = rec.edited;
     const d = {};
     for (const f of fieldsFor(rec.kind)) {
       let v = rec.data?.[f.key];

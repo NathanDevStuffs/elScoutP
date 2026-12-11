@@ -21,7 +21,10 @@ export function useImport() {
   return (text: string, { quiet = false }: { quiet?: boolean } = {}): ImportResult => {
     const res = importText(text, { log: !quiet });
     if (!quiet) {
-      if (res.added) toast(res.added === 1 && res.lastAdded ? `Added ${describe(res.lastAdded)}` : `Added ${res.added} records`, 'ok');
+      if (res.added && res.updated) toast(`Added ${res.added}, updated ${res.updated} records`, 'ok');
+      else if (res.added) toast(res.added === 1 && res.lastAdded ? `Added ${describe(res.lastAdded)}` : `Added ${res.added} records`, 'ok');
+      else if (res.updated)
+        toast(res.updated === 1 && res.lastUpdated ? `Updated ${describe(res.lastUpdated)}` : `Updated ${res.updated} records`, 'ok');
       else if (res.dupes) toast('Already scanned — skipped', 'warn');
       else toast(res.firstError ?? 'Nothing to import', 'bad');
     }

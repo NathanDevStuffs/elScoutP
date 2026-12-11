@@ -77,6 +77,7 @@ Pit record:
 | `s` | Scout's name (optional) |
 | `ev` | Event code (optional) |
 | `ts` | Unix time in seconds |
+| `e` | Unix time of the last edit in the app's QR Queue (optional). A scan with the same `id` and a newer `e` replaces the old record. |
 | `d` | Field values, keyed by the `key`s in `js/game-config.js` |
 | `c` | Comments (optional) |
 

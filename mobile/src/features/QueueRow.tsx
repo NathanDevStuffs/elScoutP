@@ -51,7 +51,7 @@ export function QueueRow({ item, onPress, selected }: { item: QueueItem; onPress
           {shortTitle(r)}
         </T>
         <T size={12} color="text2" numberOfLines={1}>
-          {[r.scout, timeAgo(item.createdAt)].filter(Boolean).join(' · ')}
+          {[r.scout, timeAgo(item.createdAt), r.edited ? 'edited' : ''].filter(Boolean).join(' · ')}
         </T>
       </View>
       <View

@@ -1,11 +1,14 @@
 /* Totals tiles, best partners and the pit directory (website right column). */
+import { useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 
 import { PHASES, PIT_FIELDS } from '@/config/game';
-import { Muted, SectionHead, StatChip } from '@/features/dashboard/parts';
+import { Muted, Reason, SectionHead, StatChip } from '@/features/dashboard/parts';
+import { allianceView, phaseLabel } from '@/lib/alliance';
 import { formatValue, type ScoutRecord } from '@/lib/records';
 import { fmt, type TeamStats } from '@/lib/stats';
 import { useTheme } from '@/state/theme';
+import { Button } from '@/ui/Buttons';
 import { EmptyBox } from '@/ui/Card';
 import { Grid } from '@/ui/Choice';
 import { Press } from '@/ui/Press';
@@ -58,61 +61,102 @@ export function Tiles({ teams, records, columns }: { teams: TeamStats[]; records
   );
 }
 
+const PICKS_SHOWN = 3;
+const PICKS_MORE = 9;
+
 export function Partners({ teams, ourTeam, onOpen }: { teams: TeamStats[]; ourTeam: number; onOpen: (team: number) => void }) {
   const { c } = useTheme();
   const { width } = useWindowDimensions();
-  const ranked = teams
-    .filter((t) => t.n && t.team !== ourTeam)
-    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
-    .slice(0, 3);
-  const ours = teams.find((t) => t.team === ourTeam && t.n);
+  const [more, setMore] = useState(false);
+  const { fits, ourWeak, ourScouted } = allianceView(teams, ourTeam);
+  const shown = fits.slice(0, more ? PICKS_MORE : PICKS_SHOWN);
+
+  const usLine = !ourTeam
+    ? 'Set “Our team #” to get picks that cover our weak spots.'
+    : !ourScouted
+      ? `Scan some of team ${ourTeam}'s matches to see who covers our weak spots.`
+      : ourWeak.length
+        ? `Our weak spots vs the field: ${ourWeak.map(phaseLabel).join(', ')} — picks that are strong there rank higher.`
+        : 'We are at or above the field median in every phase — picks are ranked on their own strength.';
 
   return (
     <View style={{ gap: 12 }}>
-      <SectionHead title="Best alliance partners" note="Avg points, minus half the spread between matches" />
-      {!ranked.length ? (
+      <SectionHead
+        title="Best alliance partners"
+        note="Ranked on points, consistency, reliability and how well they cover our weak spots"
+        right={
+          fits.length > PICKS_SHOWN ? (
+            <Button label={more ? 'Show top 3' : `Show top ${Math.min(PICKS_MORE, fits.length)}`} size="sm" onPress={() => setMore(!more)} />
+          ) : undefined
+        }
+      />
+      {!fits.length ? (
         <Muted>Scan some match records to see partner recommendations.</Muted>
       ) : (
-        <Grid columns={width >= 640 ? 3 : 1} gap={10}>
-          {ranked.map((t, i) => (
-            <Press
-              key={t.team}
-              onPress={() => onOpen(t.team)}
-              accessibilityRole="button"
-              accessibilityLabel={`Pick ${i + 1}: team ${t.team}, ${fmt(t.avg.total)} average points`}
-              scaleTo={0.98}
-              style={{
-                padding: 16,
-                gap: 8,
-                borderRadius: radius.lg,
-                backgroundColor: c.surface,
-                borderWidth: 1,
-                borderColor: i === 0 ? c.borderStrong : c.border,
-              }}
-              pressedStyle={{ backgroundColor: c.surface2, borderColor: c.borderStrong }}>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                <T size={24} w={700} mono ls={-0.02}>
-                  {t.team}
-                </T>
-                <T size={12} w={700} color={c.accent}>{`#${i + 1} pick`}</T>
-              </View>
-              <T size={13} color="text2">
-                {`${fmt(t.avg.total)} avg pts · ${t.n} match${t.n === 1 ? '' : 'es'}${t.n > 1 ? ` · ±${fmt(t.sd)}` : ''}`}
-              </T>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {PHASES.map((p) => (
-                  <StatChip key={p.key} label={p.label} value={fmt(t.avg[p.key])} />
-                ))}
-              </View>
-              {ours && ours.avg.total !== null && t.avg.total !== null ? (
-                <T size={13} color="text2">
-                  With us:{' '}
-                  <T size={13} w={700} mono>{`~${fmt(ours.avg.total + t.avg.total, 0)} pts`}</T>
-                </T>
-              ) : null}
-            </Press>
-          ))}
-        </Grid>
+        <>
+          <T size={13} color="text2">
+            {usLine}
+          </T>
+          <Grid columns={width >= 640 ? 3 : 1} gap={10}>
+            {shown.map((f, i) => {
+              const t = f.stats;
+              return (
+                <Press
+                  key={t.team}
+                  onPress={() => onOpen(t.team)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Pick ${i + 1}: team ${t.team}, ${fmt(t.avg.total)} average points. ${[...f.strengths, ...f.warnings].join(', ')}`}
+                  scaleTo={0.98}
+                  style={{
+                    padding: 16,
+                    gap: 10,
+                    borderRadius: radius.lg,
+                    backgroundColor: c.surface,
+                    borderWidth: 1,
+                    borderColor: i === 0 ? c.borderStrong : c.border,
+                  }}
+                  pressedStyle={{ backgroundColor: c.surface2, borderColor: c.borderStrong }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                    <T size={24} w={700} mono ls={-0.02}>
+                      {t.team}
+                    </T>
+                    <T size={12} w={700} color={c.accent}>{`#${i + 1} pick`}</T>
+                  </View>
+                  <T size={13} color="text2">
+                    {`${fmt(t.avg.total)} avg pts · ${t.n} match${t.n === 1 ? '' : 'es'}${t.n > 1 ? ` · ±${fmt(t.sd)}` : ''}`}
+                  </T>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {PHASES.map((p) => (
+                      <StatChip key={p.key} label={p.label} value={fmt(t.avg[p.key])} />
+                    ))}
+                  </View>
+                  {f.strengths.length || f.warnings.length ? (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                      {f.strengths.map((s) => (
+                        <Reason key={s} label={s} />
+                      ))}
+                      {f.warnings.map((s) => (
+                        <Reason key={s} label={s} warn />
+                      ))}
+                    </View>
+                  ) : null}
+                  <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                    {f.projected !== null ? (
+                      <T size={13} color="text2">
+                        With us: <T size={13} w={700} mono>{`~${fmt(f.projected, 0)} pts`}</T>
+                      </T>
+                    ) : (
+                      <View />
+                    )}
+                    <T size={12} color="text3">
+                      Fit <T size={12} w={700} mono color="text2">{fmt(f.fit)}</T>
+                    </T>
+                  </View>
+                </Press>
+              );
+            })}
+          </Grid>
+        </>
       )}
     </View>
   );

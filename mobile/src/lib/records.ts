@@ -4,6 +4,9 @@
  *
  *   {"v":1,"k":"m","id":"…","t":12345,"m":7,"al":"R","s":"Ava","ts":1765390000,"d":{…},"c":"notes"}
  *
+ * A sheet edited in the QR Queue keeps its id and gets "e" (unix seconds of
+ * the edit). The dashboard swaps in a scan whose "e" is newer than what it has.
+ *
  * See README.md for the full key list.
  */
 import { GAME, MATCH_FIELDS, PHASES, PIT_FIELDS, type Field, type Option, type PhaseKey } from '@/config/game';
@@ -23,6 +26,8 @@ export type ScoutRecord = {
   event: string;
   /** Unix time in seconds. */
   ts: number;
+  /** Unix time in seconds of the last edit in the QR Queue (absent if never edited). */
+  edited?: number;
   notes: string;
   data: RecordData;
 };
@@ -117,6 +122,8 @@ export function normalizeRecord(input: unknown): ScoutRecord {
     notes: clip(raw.c ?? raw.notes, 1000),
     data: {},
   };
+  const edited = toInt(raw.e ?? raw.edited);
+  if (edited && edited > 0) rec.edited = edited;
 
   if (kind === 'match') {
     rec.match = toInt(raw.m ?? raw.match) ?? undefined;
@@ -145,6 +152,7 @@ export function toWire(rec: ScoutRecord): string {
   if (rec.scout) out.s = rec.scout;
   if (rec.event) out.ev = rec.event;
   out.ts = rec.ts || nowSeconds();
+  if (rec.edited) out.e = rec.edited;
   const d: RawRecord = {};
   for (const f of fieldsFor(rec.kind)) {
     let v: unknown = rec.data[f.key];
@@ -223,6 +231,11 @@ export function formatValue(field: Field, v: FieldValue | undefined): string {
 export function describe(r: ScoutRecord): string {
   const who = r.scout ? ` · ${r.scout}` : '';
   return r.kind === 'match' ? `Match ${r.match} · Team ${r.team}${who}` : `Pit · Team ${r.team}${who}`;
+}
+
+/** True when `incoming` is a newer edit of `existing` (same sheet, edited later). */
+export function isNewerEdit(incoming: ScoutRecord, existing: ScoutRecord): boolean {
+  return (incoming.edited ?? 0) > (existing.edited ?? 0);
 }
 
 export function shortTitle(r: ScoutRecord): string {
