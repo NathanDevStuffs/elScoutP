@@ -213,7 +213,11 @@ export function YesNo({ value, onChange, label }: { value: boolean | undefined; 
   );
 }
 
-/** − 3 + counter for scoring actions. */
+/**
+ * − 3 + counter. Default is the compact pill-buttons look; `fill` is the
+ * website's `.stepper` (one bordered box, full column width), and `compact`
+ * its shorter `.stepper--compact`.
+ */
 export function Stepper({
   value,
   onChange,
@@ -221,16 +225,19 @@ export function Stepper({
   max = 999,
   label,
   fill,
+  compact,
 }: {
   value: number;
   onChange: (v: number) => void;
   min?: number;
   max?: number;
   label: string;
-  /** Stretch to the full width of its column (website `.stepper--compact` in a 2-column row). */
   fill?: boolean;
+  compact?: boolean;
 }) {
   const { c } = useTheme();
+  const boxed = fill || compact;
+  const btnW = boxed ? (compact ? 40 : 44) : 52;
   const btn = (icon: 'minus' | 'plus', disabled: boolean, next: number, a11y: string) => (
     <Press
       onPress={() => {
@@ -240,24 +247,42 @@ export function Stepper({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      style={{
-        width: fill ? 44 : 52,
-        height: 44,
-        borderRadius: radius.md,
-        borderWidth: 1,
-        borderColor: c.borderStrong,
-        backgroundColor: c.surface2,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: disabled ? 0.4 : 1,
-      }}
+      style={
+        boxed
+          ? { width: btnW, height: '100%', alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }
+          : {
+              width: 52,
+              height: 44,
+              borderRadius: radius.md,
+              borderWidth: 1,
+              borderColor: c.borderStrong,
+              backgroundColor: c.surface2,
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: disabled ? 0.4 : 1,
+            }
+      }
       pressedStyle={{ backgroundColor: c.surfaceHover }}>
-      <Icon name={icon} size={18} color={c.text} strokeWidth={2} />
+      <Icon name={icon} size={18} color={boxed ? c.text2 : c.text} strokeWidth={boxed ? 1.5 : 2} />
     </Press>
   );
   return (
     <View
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: fill ? 'stretch' : undefined }}
+      style={
+        boxed
+          ? {
+              flexDirection: 'row',
+              alignItems: 'center',
+              alignSelf: 'stretch',
+              height: compact ? 44 : 48,
+              borderRadius: radius.md,
+              borderWidth: 1,
+              borderColor: c.borderStrong,
+              backgroundColor: c.surface2,
+              overflow: 'hidden',
+            }
+          : { flexDirection: 'row', alignItems: 'center', gap: 8 }
+      }
       accessible
       accessibilityLabel={`${label}: ${value}`}
       accessibilityRole="adjustable"
@@ -267,7 +292,7 @@ export function Stepper({
         if (e.nativeEvent.actionName === 'decrement') onChange(Math.max(min, value - 1));
       }}>
       {btn('minus', value <= min, Math.max(min, value - 1), `Less ${label}`)}
-      <T size={20} w={600} mono center style={fill ? { flex: 1, minWidth: 0 } : { minWidth: 44 }}>
+      <T size={boxed ? 16 : 20} w={600} mono center style={boxed ? { flex: 1, minWidth: 0 } : { minWidth: 44 }}>
         {value}
       </T>
       {btn('plus', value >= max, Math.min(max, value + 1), `More ${label}`)}

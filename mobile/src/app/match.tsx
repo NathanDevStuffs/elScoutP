@@ -115,7 +115,7 @@ export default function MatchScreen() {
       ) : (
         <FieldLabel label={label} />
       )}
-      <Stepper label={label} value={counts[key]} onChange={setCount(key)} fill />
+      <Stepper label={label} value={counts[key]} onChange={setCount(key)} compact />
     </View>
   );
 
@@ -173,8 +173,8 @@ export default function MatchScreen() {
             <FieldBlock label="Alliance">
               <View accessibilityRole="radiogroup" accessibilityLabel="Alliance">
                 <Grid columns={2}>
-                  <OptionButton label="Blue Alliance" selected={alliance === 'B'} onPress={() => setAlliance('B')} />
-                  <OptionButton label="Red Alliance" selected={alliance === 'R'} onPress={() => setAlliance('R')} />
+                  <OptionButton label="Blue Alliance" tint="#2563eb" selected={alliance === 'B'} onPress={() => setAlliance('B')} />
+                  <OptionButton label="Red Alliance" tint="#dc2626" selected={alliance === 'R'} onPress={() => setAlliance('R')} />
                 </Grid>
               </View>
             </FieldBlock>
@@ -267,7 +267,7 @@ if (__DEV__) {
 /** Card heading (website `.section-title`). */
 function SectionTitle({ title }: { title: string }) {
   return (
-    <T size={17} w={600} ls={-0.01} accessibilityRole="header">
+    <T size={15} w={600} accessibilityRole="header">
       {title}
     </T>
   );
@@ -282,7 +282,7 @@ function Row({ children }: { children: ReactNode }) {
 function Divided({ divider, children }: { divider: boolean; children: ReactNode }) {
   const { c } = useTheme();
   if (!divider) return <>{children}</>;
-  return <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: 16 }}>{children}</View>;
+  return <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: 14 }}>{children}</View>;
 }
 
 /** Full-width yes/no row with a check box (website `.toggle-row`). */
@@ -322,7 +322,7 @@ function ToggleRow({
       }}
       pressedStyle={{ backgroundColor: c.surfaceHover }}>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-        <T size={14} w={500}>
+        <T size={14} w={600}>
           {title}
         </T>
         <T size={12} color="text2">
@@ -331,12 +331,12 @@ function ToggleRow({
       </View>
       <View
         style={{
-          width: 24,
-          height: 24,
-          borderRadius: 8,
-          borderWidth: 1,
+          width: 22,
+          height: 22,
+          borderRadius: 6,
+          borderWidth: 1.5,
           borderColor: value ? c.text : c.borderStrong,
-          backgroundColor: value ? c.text : 'transparent',
+          backgroundColor: value ? c.text : c.surface,
           alignItems: 'center',
           justifyContent: 'center',
         }}>

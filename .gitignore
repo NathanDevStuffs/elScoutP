@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# env files
+.env
+.env*.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.pem
+*.log
+*.tsbuildinfo
+
+# Claude local settings
+.claude/settings.local.json
