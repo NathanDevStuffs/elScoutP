@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <title>El ScoutP · QR Queue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+
+<body>
+  <main class="page-wrap">
+    <div class="shell">
+      <!-- Top brand strip -->
+      <header class="brand-bar gsap-enter">
+        <a class="brand-lockup" href="index.html">
+          <span class="brand-logo-box">
+            <img src="" alt="elScoutP logo" />
+          </span>
+          <span class="brand-name">
+            El ScoutP
+          </span>
+        </a>
+
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Hero -->
+      <section class="hero gsap-enter">
+        <h1 class="hero-title">QR Queue</h1>
+      </section>
+    </div>
+  </main>
+
+  <!-- Floating Mobile Bottom Bar (Setup, Pit, Match, Queue, Dashboard) -->
+  <nav class="bottom-bar-wrap" aria-label="Primary navigation">
+    <div id="bottomBarShell" class="bottom-bar-shell">
+      <div id="slidingPill" class="sliding-pill" aria-hidden="true"></div>
+
+      <button class="tab-btn" type="button" data-tab="setup" data-href="index.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" />
+        </svg>
+        <span class="tab-label">Setup</span>
+      </button>
+
+      <button class="tab-btn" type="button" data-tab="pit" data-href="pit.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path
+            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+        </svg>
+        <span class="tab-label">Pit</span>
+      </button>
+
+      <button class="tab-btn" type="button" data-tab="match" data-href="match.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="6" width="20" height="12" rx="4" />
+          <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01" />
+        </svg>
+        <span class="tab-label">Match</span>
+      </button>
+
+      <button class="tab-btn" type="button" data-tab="queue" data-href="queue.html" aria-current="page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v3" />
+        </svg>
+        <span class="tab-label">Queue</span>
+      </button>
+
+      <button class="tab-btn" type="button" data-tab="dashboard" data-href="dashboard.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1.5" />
+          <rect x="14" y="3" width="7" height="5" rx="1.5" />
+          <rect x="14" y="12" width="7" height="9" rx="1.5" />
+          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+        </svg>
+        <span class="tab-label">Dashboard</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    (function () {
+      // Theme toggle (design preview only)
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      const themeIcon = document.getElementById("themeIcon");
+      const SUN_ICON = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+      const MOON_ICON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+      themeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        root.setAttribute("data-theme", next);
+        if (themeMeta) {
+          themeMeta.setAttribute("content", next === "light" ? "#f4f6f8" : "#0b0f14");
+        }
+        if (themeIcon) {
+          themeIcon.innerHTML = next === "light" ? MOON_ICON : SUN_ICON;
+        }
+      });
+
+      // Entrance animation (respects prefers-reduced-motion)
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (window.gsap && !reduced) {
+        gsap.from(".gsap-enter", {
+          y: 16,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.06,
+          ease: "power3.out",
+          clearProps: "transform"
+        });
+      }
+
+      // BottomBar sliding pill with pointer drag + liquid stretch
+      const shell = document.getElementById("bottomBarShell");
+      const pill = document.getElementById("slidingPill");
+      const tabs = Array.from(shell.querySelectorAll(".tab-btn"));
+      let activeIdx = Math.max(0, tabs.findIndex((t) => t.getAttribute("aria-current") === "page"));
+      let dragging = false;
+      let startX = 0;
+      let startPillX = 0;
+      let tabWidth = 0;
+
+      function layoutPill(animate) {
+        const innerWidth = shell.clientWidth - 12;
+        tabWidth = innerWidth / tabs.length;
+        pill.style.width = `${tabWidth - 4}px`;
+        const targetX = activeIdx * tabWidth;
+        if (window.gsap && animate && !reduced) {
+          gsap.to(pill, { x: targetX, scaleX: 1, scaleY: 1, duration: 0.35, ease: "back.out(1.4)" });
+        } else {
+          pill.style.transform = `translateX(${targetX}px)`;
+        }
+      }
+
+      function setHovered(idx) {
+        tabs.forEach((btn, i) => btn.classList.toggle("is-hovered", i === idx));
+      }
+
+      shell.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startX = e.clientX;
+        startPillX = activeIdx * tabWidth;
+        shell.setPointerCapture(e.pointerId);
+        if (window.gsap && !reduced) {
+          gsap.to(pill, { scaleX: 1.08, scaleY: 0.92, duration: 0.16, ease: "power2.out" });
+        }
+      });
+
+      shell.addEventListener("pointermove", (e) => {
+        if (!dragging || tabWidth <= 0) return;
+        const dx = e.clientX - startX;
+        const maxOffset = (tabs.length - 1) * tabWidth;
+        const clampedX = Math.max(0, Math.min(maxOffset, startPillX + dx));
+        if (window.gsap) {
+          gsap.set(pill, { x: clampedX });
+        } else {
+          pill.style.transform = `translateX(${clampedX}px)`;
+        }
+        const nearest = Math.max(0, Math.min(tabs.length - 1, Math.round(clampedX / tabWidth)));
+        setHovered(nearest);
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        const dx = e.clientX - startX;
+        let targetIdx = activeIdx;
+        if (Math.abs(dx) < 6) {
+          const rect = shell.getBoundingClientRect();
+          const relX = e.clientX - rect.left - 6;
+          targetIdx = Math.max(0, Math.min(tabs.length - 1, Math.floor(relX / tabWidth)));
+        } else {
+          const maxOffset = (tabs.length - 1) * tabWidth;
+          const clampedX = Math.max(0, Math.min(maxOffset, startPillX + dx));
+          targetIdx = Math.max(0, Math.min(tabs.length - 1, Math.round(clampedX / tabWidth)));
+        }
+        const prevIdx = activeIdx;
+        activeIdx = targetIdx;
+        tabs.forEach((btn, i) => {
+          if (i === activeIdx) btn.setAttribute("aria-current", "page");
+          else btn.removeAttribute("aria-current");
+        });
+        setHovered(activeIdx);
+        layoutPill(true);
+        const href = tabs[activeIdx] && tabs[activeIdx].dataset.href;
+        if (href && activeIdx !== prevIdx) {
+          setTimeout(() => {
+            window.location.href = href;
+          }, reduced ? 0 : 220);
+        }
+      }
+
+      shell.addEventListener("pointerup", endDrag);
+      shell.addEventListener("pointercancel", () => {
+        dragging = false;
+        setHovered(activeIdx);
+        layoutPill(true);
+      });
+
+      window.addEventListener("resize", () => layoutPill(false));
+      setHovered(activeIdx);
+      layoutPill(false);
+    })();
+  </script>
+</body>
+
+</html>

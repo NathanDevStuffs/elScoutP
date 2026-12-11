@@ -288,15 +288,23 @@
       const shell = document.getElementById("bottomBarShell");
       const pill = document.getElementById("slidingPill");
       const tabs = Array.from(shell.querySelectorAll(".tab-btn"));
-      let activeIdx = 0;
+      let activeIdx = Math.max(0, tabs.findIndex((t) => t.getAttribute("aria-current") === "page"));
       let dragging = false;
       let startX = 0;
       let startPillX = 0;
       let tabWidth = 0;
 
-      function layoutPill(animate) {
+      function measureTabWidth() {
         const innerWidth = shell.clientWidth - 12;
-        tabWidth = innerWidth / tabs.length;
+        if (innerWidth > 0 && tabs.length > 0) {
+          tabWidth = innerWidth / tabs.length;
+        }
+        return tabWidth;
+      }
+
+      function layoutPill(animate) {
+        measureTabWidth();
+        if (tabWidth <= 0) return;
         pill.style.width = `${tabWidth - 4}px`;
         const targetX = activeIdx * tabWidth;
         if (window.gsap && animate && !reduced) {
@@ -310,11 +318,37 @@
         tabs.forEach((btn, i) => btn.classList.toggle("is-hovered", i === idx));
       }
 
+      function activateTab(targetIdx) {
+        const prevIdx = activeIdx;
+        activeIdx = targetIdx;
+        tabs.forEach((btn, i) => {
+          if (i === activeIdx) btn.setAttribute("aria-current", "page");
+          else btn.removeAttribute("aria-current");
+        });
+        setHovered(activeIdx);
+        layoutPill(true);
+        const targetTab = tabs[activeIdx];
+        const tabName = targetTab && targetTab.dataset.tab;
+        const href = targetTab && targetTab.dataset.href;
+        if (tabName === "pit" || tabName === "match") {
+          triggerSaveName(false);
+        }
+        if (href && activeIdx !== prevIdx) {
+          setTimeout(() => {
+            window.location.href = href;
+          }, reduced ? 0 : 220);
+        }
+      }
+
       shell.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        measureTabWidth();
         dragging = true;
         startX = e.clientX;
         startPillX = activeIdx * tabWidth;
-        shell.setPointerCapture(e.pointerId);
+        try {
+          shell.setPointerCapture(e.pointerId);
+        } catch (_) {}
         if (window.gsap && !reduced) {
           gsap.to(pill, { scaleX: 1.08, scaleY: 0.92, duration: 0.16, ease: "power2.out" });
         }
@@ -337,6 +371,8 @@
       function endDrag(e) {
         if (!dragging) return;
         dragging = false;
+        measureTabWidth();
+        if (tabWidth <= 0) return;
         const dx = e.clientX - startX;
         let targetIdx = activeIdx;
         if (Math.abs(dx) < 6) {
@@ -348,17 +384,7 @@
           const clampedX = Math.max(0, Math.min(maxOffset, startPillX + dx));
           targetIdx = Math.max(0, Math.min(tabs.length - 1, Math.round(clampedX / tabWidth)));
         }
-        activeIdx = targetIdx;
-        tabs.forEach((btn, i) => {
-          if (i === activeIdx) btn.setAttribute("aria-current", "page");
-          else btn.removeAttribute("aria-current");
-        });
-        setHovered(activeIdx);
-        layoutPill(true);
-        const tabName = tabs[activeIdx] && tabs[activeIdx].dataset.tab;
-        if (tabName === "pit" || tabName === "match") {
-          triggerSaveName(false);
-        }
+        activateTab(targetIdx);
       }
 
       shell.addEventListener("pointerup", endDrag);
@@ -368,7 +394,15 @@
         layoutPill(true);
       });
 
+      tabs.forEach((btn, idx) => {
+        btn.addEventListener("click", (e) => {
+          if (e.detail === 0) activateTab(idx);
+        });
+      });
+
       window.addEventListener("resize", () => layoutPill(false));
+      window.addEventListener("load", () => layoutPill(false));
+      setHovered(activeIdx);
       layoutPill(false);
     })();
   </script>
