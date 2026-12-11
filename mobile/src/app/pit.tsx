@@ -148,7 +148,7 @@ export default function PitScreen() {
               <Input
                 value={scout ?? scoutName}
                 onChangeText={setScout}
-                placeholder="e.g. Attiya"
+                placeholder="e.g. John Doe"
                 autoComplete="name"
                 autoCapitalize="words"
                 accessibilityLabel="Scout name"
