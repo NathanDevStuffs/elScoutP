@@ -8,7 +8,7 @@ import { View, type ScrollViewInstance } from 'react-native';
 
 import { MATCH_FIELDS, PHASES } from '@/config/game';
 import { FieldControl, plural } from '@/features/forms/FieldControl';
-import { digitsOnly, initialData, isEnabled, buildData } from '@/features/forms/formData';
+import { buildData, digitsOnly, initialData, isEnabled } from '@/features/forms/formData';
 import { useSubmitFlow } from '@/features/forms/useSubmitFlow';
 import { makeId, matchPoints, normalizeRecord, nowSeconds, type FieldValue, type RecordData } from '@/lib/records';
 import { useStore } from '@/state/store';
@@ -165,7 +165,7 @@ export default function MatchScreen() {
               <Input
                 value={scout ?? scoutName}
                 onChangeText={setScout}
-                placeholder="e.g. Attiya"
+                placeholder="e.g. John Doe"
                 autoComplete="name"
                 autoCapitalize="words"
                 accessibilityLabel="Scout name"
