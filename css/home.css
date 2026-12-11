@@ -764,6 +764,226 @@ body {
   min-height: 18px;
 }
 
+/* Match Scouting Steppers & Sub-cards */
+.section-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.field-divider {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  height: 48px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.stepper--compact {
+  height: 44px;
+  grid-template-columns: 40px 1fr 40px;
+}
+
+.stepper-btn {
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);
+}
+
+.stepper-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.stepper-btn:active {
+  transform: scale(0.92);
+}
+
+.stepper-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.stepper-val {
+  text-align: center;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  user-select: none;
+}
+
+.inline-stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.inline-stepper-row .stepper {
+  width: 136px;
+  flex-shrink: 0;
+}
+
+.scoring-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.scoring-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scoring-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.scoring-acc {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.scoring-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.scoring-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.scoring-cell-label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.scoring-cell-num {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+}
+
+.scoring-cell .stepper {
+  width: 100%;
+  height: 36px;
+  grid-template-columns: 36px 1fr 36px;
+}
+
+.alliance-btn[data-value="B"][aria-pressed="true"] {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.alliance-btn[data-value="R"][aria-pressed="true"] {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.toggle-row {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), transform 120ms var(--ease);
+}
+
+.toggle-row:hover {
+  background: var(--surface-hover);
+}
+
+.toggle-row:active {
+  transform: scale(0.99);
+}
+
+.toggle-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.toggle-row-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.toggle-row-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+.toggle-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--bg);
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.toggle-row[aria-pressed="true"] {
+  border-color: var(--text);
+}
+
+.toggle-row[aria-pressed="true"] .toggle-box {
+  background: var(--text);
+  border-color: var(--text);
+}
+
 @media (max-width: 380px) {
   .bento-grid {
     gap: 10px;
