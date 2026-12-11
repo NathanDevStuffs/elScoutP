@@ -217,13 +217,18 @@ export function YesNo({ value, onChange, label }: { value: boolean | undefined; 
 export function Stepper({
   value,
   onChange,
+  min = 0,
   max = 999,
   label,
+  fill,
 }: {
   value: number;
   onChange: (v: number) => void;
+  min?: number;
   max?: number;
   label: string;
+  /** Stretch to the full width of its column (website `.stepper--compact` in a 2-column row). */
+  fill?: boolean;
 }) {
   const { c } = useTheme();
   const btn = (icon: 'minus' | 'plus', disabled: boolean, next: number, a11y: string) => (
@@ -236,7 +241,7 @@ export function Stepper({
       accessibilityRole="button"
       accessibilityLabel={a11y}
       style={{
-        width: 52,
+        width: fill ? 44 : 52,
         height: 44,
         borderRadius: radius.md,
         borderWidth: 1,
@@ -252,17 +257,17 @@ export function Stepper({
   );
   return (
     <View
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: fill ? 'stretch' : undefined }}
       accessible
       accessibilityLabel={`${label}: ${value}`}
       accessibilityRole="adjustable"
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'increment') onChange(Math.min(max, value + 1));
-        if (e.nativeEvent.actionName === 'decrement') onChange(Math.max(0, value - 1));
+        if (e.nativeEvent.actionName === 'decrement') onChange(Math.max(min, value - 1));
       }}>
-      {btn('minus', value <= 0, Math.max(0, value - 1), `Less ${label}`)}
-      <T size={20} w={600} mono center style={{ minWidth: 44 }}>
+      {btn('minus', value <= min, Math.max(min, value - 1), `Less ${label}`)}
+      <T size={20} w={600} mono center style={fill ? { flex: 1, minWidth: 0 } : { minWidth: 44 }}>
         {value}
       </T>
       {btn('plus', value >= max, Math.min(max, value + 1), `More ${label}`)}

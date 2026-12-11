@@ -91,7 +91,7 @@ export default function QueueScreen() {
   return (
     <Screen>
       <Enter i={1}>
-        <Hero title="QR Queue" sub="Show each code to the scouting lead's Dashboard scanner" />
+        <Hero title="QR Queue" />
       </Enter>
 
       {!current ? (

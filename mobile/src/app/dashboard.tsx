@@ -76,7 +76,7 @@ export default function DashboardScreen() {
             justifyContent: 'space-between',
             gap: 16,
           }}>
-          <Hero title="Dashboard" sub={subtitle} />
+          <Hero title="Admin dashboard" sub={subtitle} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <T size={14} w={500} color="text2" nativeID="ourTeamLabel">
               Our team #

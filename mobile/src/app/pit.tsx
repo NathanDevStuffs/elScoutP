@@ -119,7 +119,7 @@ export default function PitScreen() {
         <Enter i={2}>
           <Card gap={16}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <FieldBlock label="Team #" style={{ flex: nameField ? 0.42 : 1 }}>
+              <FieldBlock label="Team #" style={{ flex: 1, minWidth: 0 }}>
                 <Input
                   mono
                   value={team}
@@ -133,7 +133,7 @@ export default function PitScreen() {
                 />
               </FieldBlock>
               {nameField ? (
-                <FieldBlock label={nameField.label} style={{ flex: 0.58 }}>
+                <FieldBlock label={nameField.label} style={{ flex: 1, minWidth: 0 }}>
                   <Input
                     value={typeof data[NAME_KEY] === 'string' ? (data[NAME_KEY] as string) : ''}
                     onChangeText={(t) => setValue(NAME_KEY, t)}
@@ -148,7 +148,7 @@ export default function PitScreen() {
               <Input
                 value={scout ?? scoutName}
                 onChangeText={setScout}
-                placeholder="e.g. John Doe"
+                placeholder="e.g. John"
                 autoComplete="name"
                 autoCapitalize="words"
                 accessibilityLabel="Scout name"

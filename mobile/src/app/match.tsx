@@ -1,83 +1,96 @@
-/*
- * Match Scouting. The website's match.html is still an empty page, so this
- * form is built from the match fields in src/config/game.ts: one card per
- * phase (Auto / TeleOp / Endgame), then the robot & driver questions.
- */
-import { useRef, useState } from 'react';
+/* Match Scouting — the website's match.html. Saving puts the sheet in the QR Queue. */
+import * as Haptics from 'expo-haptics';
+import { useRouter } from 'expo-router';
+import { useRef, useState, type ReactNode } from 'react';
 import { View, type ScrollViewInstance } from 'react-native';
 
-import { MATCH_FIELDS, PHASES } from '@/config/game';
-import { FieldControl, plural } from '@/features/forms/FieldControl';
-import { buildData, digitsOnly, initialData, isEnabled } from '@/features/forms/formData';
+import { MATCH_FIELDS } from '@/config/game';
+import { digitsOnly } from '@/features/forms/formData';
 import { useSubmitFlow } from '@/features/forms/useSubmitFlow';
-import { makeId, matchPoints, normalizeRecord, nowSeconds, type FieldValue, type RecordData } from '@/lib/records';
+import { makeId, normalizeRecord, nowSeconds, type RecordData } from '@/lib/records';
 import { useStore } from '@/state/store';
 import { useTheme } from '@/state/theme';
 import { SubmitButton } from '@/ui/Buttons';
 import { Card } from '@/ui/Card';
-import { Grid, OptionButton } from '@/ui/Choice';
+import { ChoiceGroup, Grid, MultiGroup, OptionButton, RatingGroup, Stepper } from '@/ui/Choice';
 import { Enter } from '@/ui/Enter';
-import { FieldBlock, Input } from '@/ui/Field';
+import { FieldBlock, FieldLabel, Input } from '@/ui/Field';
+import { Icon } from '@/ui/Icon';
+import { Press } from '@/ui/Press';
 import { Hero, Screen } from '@/ui/Screen';
 import { T } from '@/ui/T';
 import { radius } from '@/ui/tokens';
 
-type Alliance = 'R' | 'B' | '';
+type Alliance = 'B' | 'R';
 
-const OTHER_FIELDS = MATCH_FIELDS.filter((f) => !f.phase);
-const fresh = () => initialData(MATCH_FIELDS, false);
+const AUTO_ACTIONS = [
+  { value: 'aLeave', label: 'Left zone' },
+  { value: 'aPark', label: 'Parked' },
+  { value: 'aTag', label: 'AprilTag' },
+];
+const PARK_OPTIONS = ['None', 'Partial', 'Full', 'Double'].map((v) => ({ value: v, label: v }));
+
+const COUNTS = ['aHive', 'aTips', 'nAtt', 'nSucc', 'pAtt', 'pSucc', 'tFG', 'tTips', 'pen'] as const;
+type CountKey = (typeof COUNTS)[number];
+const zeroCounts = () => Object.fromEntries(COUNTS.map((k) => [k, 0])) as Record<CountKey, number>;
+
+const accuracy = (att: number, succ: number) => (att > 0 ? Math.min(100, Math.round((succ / att) * 100)) : 0);
 
 export default function MatchScreen() {
-  const { c } = useTheme();
+  const router = useRouter();
   const { scoutName, addToQueue } = useStore();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const flow = useSubmitFlow();
 
-  const [match, setMatch] = useState('');
+  const [match, setMatch] = useState(1);
   const [team, setTeam] = useState('');
-  const [alliance, setAlliance] = useState<Alliance>('');
+  // null = use the name saved on Setup (the website pre-fills it the same way)
   const [scout, setScout] = useState<string | null>(null);
-  const [data, setData] = useState<RecordData>(fresh);
+  const [alliance, setAlliance] = useState<Alliance>('B');
+  const [autoActions, setAutoActions] = useState<string[]>([]);
+  const [counts, setCounts] = useState(zeroCounts);
+  const [park, setPark] = useState<string | undefined>();
+  const [driver, setDriver] = useState<number | undefined>();
+  const [defense, setDefense] = useState(false);
+  const [disabled, setDisabled] = useState(false);
   const [notes, setNotes] = useState('');
 
-  const pts = matchPoints({ data });
+  const setCount = (key: CountKey) => (v: number) => setCounts((prev) => ({ ...prev, [key]: v }));
 
-  const setValue = (key: string, v: FieldValue | undefined) =>
-    setData((prev) => {
-      const next = { ...prev };
-      if (v === undefined) delete next[key];
-      else next[key] = v;
-      return next;
-    });
-
-  /** Ready for the next match: same scout and alliance, match number + 1. */
-  const nextMatch = () => {
-    const n = parseInt(match, 10);
-    setMatch(n ? String(n + 1) : '');
+  const resetForm = () => {
+    setMatch((m) => m + 1);
     setTeam('');
-    setData(fresh());
+    setScout(null);
+    setAutoActions([]);
+    setCounts(zeroCounts());
+    setPark(undefined);
+    setDriver(undefined);
+    setDefense(false);
+    setDisabled(false);
     setNotes('');
     flow.reset();
-    scrollRef.current?.scrollTo({ y: 0, animated: true });
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
   };
 
   const save = () => {
-    const matchNumber = parseInt(match, 10);
     const teamNumber = parseInt(team, 10);
-    if (!matchNumber) return flow.fail('Enter the match number first');
     if (!teamNumber) return flow.fail('Enter a team number first');
+    const data: RecordData = { ...counts, def: defense, brk: disabled };
+    for (const a of AUTO_ACTIONS) data[a.value] = autoActions.includes(a.value);
+    if (park) data.park = park;
+    if (driver) data.drv = driver;
     let record;
     try {
       record = normalizeRecord({
         id: makeId(),
         kind: 'match',
         team: teamNumber,
-        match: matchNumber,
+        match,
         alliance,
         scout: (scout ?? scoutName).trim(),
         ts: nowSeconds(),
         notes: notes.trim(),
-        data: buildData(MATCH_FIELDS, data, {}),
+        data,
       });
     } catch (e) {
       return flow.fail(e instanceof Error ? e.message : 'Could not save this sheet');
@@ -85,56 +98,60 @@ export default function MatchScreen() {
     addToQueue(record);
     flow.run({
       saving: 'Preparing match sheet',
-      saved: `Match ${matchNumber} · Team ${teamNumber} added to the QR Queue`,
-      savedMs: 1300,
-      onDone: nextMatch,
+      saved: 'Added to the QR Queue · Returning to Setup',
+      onDone: () => {
+        router.navigate('/');
+        resetForm();
+      },
     });
   };
 
-  const control = (key: string) => {
-    const f = MATCH_FIELDS.find((x) => x.key === key);
-    if (!f) return null;
-    return (
-      <FieldControl
-        key={f.key}
-        field={f}
-        value={data[f.key]}
-        onChange={(v) => setValue(f.key, v)}
-        disabled={!isEnabled(f, data)}
-        showPoints
-      />
-    );
-  };
+  const counter = (key: CountKey, label: string, small?: boolean) => (
+    <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+      {small ? (
+        <T size={12} color="text3">
+          {label}
+        </T>
+      ) : (
+        <FieldLabel label={label} />
+      )}
+      <Stepper label={label} value={counts[key]} onChange={setCount(key)} fill />
+    </View>
+  );
+
+  const accuracyBlock = (name: string, att: CountKey, succ: CountKey, divider: boolean) => (
+    <Divided divider={divider}>
+      <FieldBlock label={name} badge={`${accuracy(counts[att], counts[succ])}% acc`} badgeMono>
+        <Row>
+          {counter(att, 'Attempted', true)}
+          {counter(succ, 'Successful', true)}
+        </Row>
+      </FieldBlock>
+    </Divided>
+  );
 
   return (
     <Screen scrollRef={scrollRef}>
       <Enter i={1}>
-        <Hero title="Match Scouting" sub="Track one robot per match, then save it to the QR Queue" />
+        <Hero title="Match Scouting" />
       </Enter>
 
       <View style={{ gap: 12 }}>
+        {/* 1. Match setup */}
         <Enter i={2}>
           <Card gap={16}>
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              <FieldBlock label="Match #" style={{ flex: 1 }}>
-                <Input
-                  mono
-                  value={match}
-                  onChangeText={(t) => setMatch(digitsOnly(t, 3))}
-                  placeholder="12"
-                  keyboardType="number-pad"
-                  inputMode="numeric"
-                  maxLength={3}
-                  autoComplete="off"
-                  accessibilityLabel="Match number"
-                />
-              </FieldBlock>
-              <FieldBlock label="Team #" style={{ flex: 1 }}>
+            <SectionTitle title="Match setup" />
+            <Row>
+              <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+                <FieldLabel label="Match #" />
+                <Stepper label="Match number" value={match} onChange={setMatch} min={1} fill />
+              </View>
+              <FieldBlock label="Team #" style={{ flex: 1, minWidth: 0 }}>
                 <Input
                   mono
                   value={team}
                   onChangeText={(t) => setTeam(digitsOnly(t, 5))}
-                  placeholder="32205"
+                  placeholder="e.g. 12805"
                   keyboardType="number-pad"
                   inputMode="numeric"
                   maxLength={5}
@@ -142,61 +159,88 @@ export default function MatchScreen() {
                   accessibilityLabel="Team number"
                 />
               </FieldBlock>
-            </View>
-            <FieldBlock label="Alliance">
-              <View accessibilityRole="radiogroup" accessibilityLabel="Alliance">
-                <Grid columns={2}>
-                  <OptionButton
-                    label="Red"
-                    tint={c.red}
-                    selected={alliance === 'R'}
-                    onPress={() => setAlliance(alliance === 'R' ? '' : 'R')}
-                  />
-                  <OptionButton
-                    label="Blue"
-                    tint={c.blue}
-                    selected={alliance === 'B'}
-                    onPress={() => setAlliance(alliance === 'B' ? '' : 'B')}
-                  />
-                </Grid>
-              </View>
-            </FieldBlock>
-            <FieldBlock label="Scout Name">
+            </Row>
+            <FieldBlock label="Scout name">
               <Input
                 value={scout ?? scoutName}
                 onChangeText={setScout}
-                placeholder="e.g. John Doe"
+                placeholder="Your name"
                 autoComplete="name"
                 autoCapitalize="words"
                 accessibilityLabel="Scout name"
               />
             </FieldBlock>
+            <FieldBlock label="Alliance">
+              <View accessibilityRole="radiogroup" accessibilityLabel="Alliance">
+                <Grid columns={2}>
+                  <OptionButton label="Blue Alliance" selected={alliance === 'B'} onPress={() => setAlliance('B')} />
+                  <OptionButton label="Red Alliance" selected={alliance === 'R'} onPress={() => setAlliance('R')} />
+                </Grid>
+              </View>
+            </FieldBlock>
           </Card>
         </Enter>
 
-        {PHASES.map((p, i) => {
-          const keys = MATCH_FIELDS.filter((f) => f.phase === p.key).map((f) => f.key);
-          if (!keys.length) return null;
-          return (
-            <Enter key={p.key} i={3 + i}>
-              <Card gap={16}>
-                <CardHead title={p.label} right={plural(pts[p.key], 'pt')} />
-                {keys.map(control)}
-              </Card>
-            </Enter>
-          );
-        })}
-
-        <Enter i={3 + PHASES.length}>
+        {/* 2. Autonomous period */}
+        <Enter i={3}>
           <Card gap={16}>
-            {OTHER_FIELDS.length ? <CardHead title="Robot & driver" /> : null}
-            {OTHER_FIELDS.map((f) => control(f.key))}
-            <FieldBlock label="Match Notes">
+            <SectionTitle title="Autonomous period" />
+            <MultiGroup label="Autonomous actions" options={AUTO_ACTIONS} values={autoActions} onChange={setAutoActions} columns={3} />
+            <Row>
+              {counter('aHive', 'Auto hive scored')}
+              {counter('aTips', 'Auto tips')}
+            </Row>
+          </Card>
+        </Enter>
+
+        {/* 3. Teleop scoring */}
+        <Enter i={4}>
+          <Card gap={16}>
+            <SectionTitle title="Teleop scoring" />
+            {accuracyBlock('Nectar', 'nAtt', 'nSucc', false)}
+            {accuracyBlock('Pollen', 'pAtt', 'pSucc', true)}
+            <Divided divider>
+              <Row>
+                {counter('tFG', 'Flower & Garden')}
+                {counter('tTips', 'Teleop tips')}
+              </Row>
+            </Divided>
+          </Card>
+        </Enter>
+
+        {/* 4. Endgame & status */}
+        <Enter i={5}>
+          <Card gap={16}>
+            <SectionTitle title="Endgame & status" />
+            <FieldBlock label="Endgame park">
+              <ChoiceGroup label="Endgame park" options={PARK_OPTIONS} value={park} onChange={setPark} columns={2} />
+            </FieldBlock>
+            <FieldBlock label="Driver skill" badge="1–5" badgeMono>
+              <RatingGroup label="Driver skill" max={5} value={driver} onChange={setDriver} />
+            </FieldBlock>
+            <Row>
+              {counter('pen', 'Penalties')}
+              <View style={{ flex: 1 }} />
+            </Row>
+            <ToggleRow title="Played defense" sub="Robot actively blocked opponents" value={defense} onChange={setDefense} />
+            <ToggleRow
+              title="Robot disabled / no-show"
+              sub="Lost power, tipped, or didn't show up"
+              value={disabled}
+              onChange={setDisabled}
+            />
+          </Card>
+        </Enter>
+
+        {/* 5. Match notes */}
+        <Enter i={6}>
+          <Card gap={16}>
+            <FieldBlock label="Match notes">
               <Input
                 multiline
                 value={notes}
                 onChangeText={setNotes}
-                placeholder="Defense, penalties, breakdowns, anything the numbers miss..."
+                placeholder="Intake speed, defense quality, notable plays..."
                 accessibilityLabel="Match notes"
                 maxLength={1000}
               />
@@ -204,36 +248,7 @@ export default function MatchScreen() {
           </Card>
         </Enter>
 
-        <Enter i={4 + PHASES.length}>
-          <View
-            style={{
-              flexDirection: 'row',
-              borderRadius: radius.lg,
-              borderWidth: 1,
-              borderColor: c.border,
-              backgroundColor: c.surface,
-              paddingVertical: 14,
-            }}
-            accessible
-            accessibilityLabel={`Points so far: ${PHASES.map((p) => `${p.label} ${pts[p.key]}`).join(', ')}, total ${pts.total}`}>
-            {[...PHASES.map((p) => ({ label: p.label, value: pts[p.key], strong: false })), { label: 'Total', value: pts.total, strong: true }].map(
-              (s, i) => (
-                <View
-                  key={s.label}
-                  style={{ flex: 1, alignItems: 'center', gap: 2, borderLeftWidth: i ? 1 : 0, borderLeftColor: c.border }}>
-                  <T size={12} color={s.strong ? 'text' : 'text2'} w={s.strong ? 600 : 400}>
-                    {s.label}
-                  </T>
-                  <T size={20} w={600} mono color={s.strong ? c.accent : c.text}>
-                    {s.value}
-                  </T>
-                </View>
-              ),
-            )}
-          </View>
-        </Enter>
-
-        <Enter i={5 + PHASES.length}>
+        <Enter i={7}>
           <SubmitButton label="Save Match Sheet" state={flow.state} status={flow.status} onPress={save} />
         </Enter>
       </View>
@@ -241,17 +256,92 @@ export default function MatchScreen() {
   );
 }
 
-function CardHead({ title, right }: { title: string; right?: string }) {
+// Keeps MATCH_FIELDS and this screen in step: every field key used here must exist in the config.
+if (__DEV__) {
+  const used = [...COUNTS, ...AUTO_ACTIONS.map((a) => a.value), 'park', 'drv', 'def', 'brk'];
+  const known = new Set(MATCH_FIELDS.map((f) => f.key));
+  const missing = used.filter((k) => !known.has(k));
+  if (missing.length) console.warn(`match.tsx uses fields missing from src/config/game.ts: ${missing.join(', ')}`);
+}
+
+/** Card heading (website `.section-title`). */
+function SectionTitle({ title }: { title: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-      <T size={17} w={600} ls={-0.01} accessibilityRole="header">
-        {title}
-      </T>
-      {right ? (
-        <T size={13} mono color="text2">
-          {right}
+    <T size={17} w={600} ls={-0.01} accessibilityRole="header">
+      {title}
+    </T>
+  );
+}
+
+/** Two equal columns, 12 apart (website `.field-row-2`). */
+function Row({ children }: { children: ReactNode }) {
+  return <View style={{ flexDirection: 'row', gap: 12 }}>{children}</View>;
+}
+
+/** Hairline above a block (website `.field-divider`). */
+function Divided({ divider, children }: { divider: boolean; children: ReactNode }) {
+  const { c } = useTheme();
+  if (!divider) return <>{children}</>;
+  return <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: 16 }}>{children}</View>;
+}
+
+/** Full-width yes/no row with a check box (website `.toggle-row`). */
+function ToggleRow({
+  title,
+  sub,
+  value,
+  onChange,
+}: {
+  title: string;
+  sub: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  const { c } = useTheme();
+  return (
+    <Press
+      onPress={() => {
+        Haptics.selectionAsync().catch(() => {});
+        onChange(!value);
+      }}
+      accessibilityRole="checkbox"
+      accessibilityLabel={title}
+      accessibilityHint={sub}
+      accessibilityState={{ checked: value }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+        borderRadius: radius.md,
+        borderWidth: 1,
+        borderColor: value ? c.text : c.borderStrong,
+        backgroundColor: c.surface2,
+      }}
+      pressedStyle={{ backgroundColor: c.surfaceHover }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <T size={14} w={500}>
+          {title}
         </T>
-      ) : null}
-    </View>
+        <T size={12} color="text2">
+          {sub}
+        </T>
+      </View>
+      <View
+        style={{
+          width: 24,
+          height: 24,
+          borderRadius: 8,
+          borderWidth: 1,
+          borderColor: value ? c.text : c.borderStrong,
+          backgroundColor: value ? c.text : 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        {value ? <Icon name="check" size={14} color={c.bg} strokeWidth={2.5} /> : null}
+      </View>
+    </Press>
   );
 }

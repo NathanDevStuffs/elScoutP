@@ -5,9 +5,8 @@
  * fields listed here are the fields that get scouted, sent in the QR code,
  * averaged and exported.
  *
- * MATCH fields are the same placeholders as the website's js/game-config.js
- * (same keys, so the website dashboard and this app read each other's QR
- * codes). Replace them with the real scoring actions from the game manual.
+ * MATCH fields are the questions on the website's match.html. Their point
+ * values are placeholders: replace them with the real ones from the game manual.
  *
  * PIT fields match the website's pit.html form.
  *
@@ -80,30 +79,39 @@ export const GAME = {
       { key: 'endgame', label: 'Endgame' },
     ] as { key: PhaseKey; label: string }[],
     fields: [
-      // PLACEHOLDERS — same keys and points as the website's js/game-config.js
-      { key: 'aMove', label: 'Left starting area', phase: 'auto', type: 'bool', points: 3 },
-      { key: 'aHi', label: 'High goal', phase: 'auto', type: 'count', points: 6 },
-      { key: 'aLo', label: 'Low goal', phase: 'auto', type: 'count', points: 3 },
+      // Same questions as the website's match.html. The POINT VALUES are
+      // placeholders — set them from the game manual. Fields with a phase but
+      // no points (e.g. "attempted") score nothing but are still averaged.
+      { key: 'aLeave', label: 'Left zone', phase: 'auto', type: 'bool', points: 3 },
+      { key: 'aPark', label: 'Parked', phase: 'auto', type: 'bool', points: 3 },
+      { key: 'aTag', label: 'AprilTag', phase: 'auto', type: 'bool', points: 3 },
+      { key: 'aHive', label: 'Auto hive scored', phase: 'auto', type: 'count', points: 6 },
+      { key: 'aTips', label: 'Auto tips', phase: 'auto', type: 'count', points: 3 },
 
-      { key: 'tHi', label: 'High goal', phase: 'teleop', type: 'count', points: 3 },
-      { key: 'tLo', label: 'Low goal', phase: 'teleop', type: 'count', points: 1 },
+      { key: 'nAtt', label: 'Nectar attempted', phase: 'teleop', type: 'count' },
+      { key: 'nSucc', label: 'Nectar successful', phase: 'teleop', type: 'count', points: 3 },
+      { key: 'pAtt', label: 'Pollen attempted', phase: 'teleop', type: 'count' },
+      { key: 'pSucc', label: 'Pollen successful', phase: 'teleop', type: 'count', points: 3 },
+      { key: 'tFG', label: 'Flower & Garden', phase: 'teleop', type: 'count', points: 2 },
+      { key: 'tTips', label: 'Teleop tips', phase: 'teleop', type: 'count', points: 1 },
 
       {
-        key: 'end',
-        label: 'End position',
+        key: 'park',
+        label: 'Endgame park',
         phase: 'endgame',
         type: 'choice',
         options: [
-          { value: 'none', label: 'None', points: 0 },
-          { value: 'park', label: 'Parked', points: 3 },
-          { value: 'low', label: 'Low climb', points: 10 },
-          { value: 'high', label: 'High climb', points: 20 },
+          { value: 'None', points: 0 },
+          { value: 'Partial', points: 3 },
+          { value: 'Full', points: 6 },
+          { value: 'Double', points: 10 },
         ],
       },
 
       { key: 'drv', label: 'Driver skill', type: 'rating', max: 5, badge: '1–5', badgeMono: true },
+      { key: 'pen', label: 'Penalties', type: 'count' },
       { key: 'def', label: 'Played defense', type: 'bool' },
-      { key: 'brk', label: 'Broke / disabled', type: 'bool' },
+      { key: 'brk', label: 'Robot disabled / no-show', type: 'bool' },
     ] as Field[],
   },
 
