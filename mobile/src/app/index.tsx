@@ -96,7 +96,7 @@ export default function SetupScreen() {
                 onChangeText={setDraft}
                 onBlur={() => saveName(false)}
                 onSubmitEditing={() => saveName(true)}
-                placeholder="e.g. John Doe"
+                placeholder="e.g. Zoraiz Saleh"
                 autoComplete="name"
                 textContentType="name"
                 autoCapitalize="words"

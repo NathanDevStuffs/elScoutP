@@ -118,7 +118,7 @@ export const GAME = {
   pit: {
     // Same questions, order and wording as the website's pit.html
     fields: [
-      { key: 'name', label: 'Team Name', type: 'text', placeholder: 'e.g. BioBots' },
+      { key: 'name', label: 'Team Name', type: 'text', placeholder: 'e.g. Alpha Dogs' },
       {
         key: 'drive',
         label: 'Drivetrain Type',

@@ -2,11 +2,10 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { GAME } from '@/config/game';
 import { SectionHead } from '@/features/dashboard/parts';
 import { useImport } from '@/features/dashboard/useImport';
 import { confirmAsync } from '@/lib/confirm';
-import { buildRows, stamp, toCsv, toTsv, type ExportKind } from '@/lib/csv';
+import { backupText, buildRows, stamp, toCsv, toTsv, type ExportKind } from '@/lib/csv';
 import { copyText, pickTextFile, shareTextFile } from '@/lib/files';
 import { isSample, makeSampleRecords } from '@/lib/sample';
 import { clockTime } from '@/lib/time';
@@ -96,8 +95,7 @@ export function ExportsCard() {
   };
 
   const backup = async () => {
-    const data = { app: `scout${GAME.teamNumber}`, season: GAME.season, exported: new Date().toISOString(), records };
-    const out = await shareTextFile(`scouting-backup-${stamp()}.json`, JSON.stringify(data, null, 1), 'application/json');
+    const out = await shareTextFile(`scouting-backup-${stamp()}.json`, backupText(records), 'application/json');
     if (out === 'copied') toast('Sharing isn’t available here, so the backup was copied instead', 'ok');
     if (out === 'failed') toast('Couldn’t make the backup file', 'bad');
   };
@@ -170,9 +168,6 @@ export function ExportsCard() {
           </View>
         ))}
       </View>
-      <T size={12} color="text3">
-        “Copy” pastes straight into Google Sheets or Excel.
-      </T>
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button label="Share backup" style={{ flex: 1 }} onPress={backup} />

@@ -208,7 +208,7 @@ export default function PitScreen() {
                   mono
                   value={team}
                   onChangeText={(t) => setTeam(digitsOnly(t, 5))}
-                  placeholder="32205"
+                  placeholder="32343"
                   keyboardType="number-pad"
                   inputMode="numeric"
                   maxLength={5}
@@ -232,7 +232,7 @@ export default function PitScreen() {
               <Input
                 value={scout ?? scoutName}
                 onChangeText={setScout}
-                placeholder="e.g. John"
+                placeholder="e.g. Nathan Tran"
                 autoComplete="name"
                 autoCapitalize="words"
                 accessibilityLabel="Scout name"

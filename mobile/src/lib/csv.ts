@@ -1,5 +1,5 @@
 /* CSV / spreadsheet exports (same columns as the website dashboard). */
-import { MATCH_FIELDS, PHASES, PIT_FIELDS, type Field } from '@/config/game';
+import { GAME, MATCH_FIELDS, PHASES, PIT_FIELDS, type Field } from '@/config/game';
 import { formatValue, matchPoints, type FieldValue, type ScoutRecord } from '@/lib/records';
 import { computeTeams } from '@/lib/stats';
 
@@ -125,4 +125,13 @@ export function buildRows(kind: ExportKind, records: ScoutRecord[]): Cell[][] {
 }
 
 /** e.g. 2026-12-11-14-05, for file names. */
-export const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+/** Whole-dataset backup (same shape as the website's backup file). */
+export const backupText = (records: ScoutRecord[]) =>
+  JSON.stringify({ app: `scout${GAME.teamNumber}`, season: GAME.season, exported: new Date().toISOString(), records }, null, 1);
+
+/** Local date and time for file names, e.g. 2026-12-11-21-44. */
+export const stamp = () => {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}-${p(d.getMinutes())}`;
+};

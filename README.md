@@ -4,6 +4,8 @@ Scouting website for FTC Team 32205. Scouts fill in a Pit or Match form on their
 phone, the form shows a QR code, and the admin scans it into the dashboard.
 
 The Android app (Expo, fully native, no HTML) is in [`mobile/`](mobile/README.md).
+To copy the app's CSV exports to a laptop over Wi-Fi, run `python receive.py` here
+(see the app README).
 
 ## Pages
 

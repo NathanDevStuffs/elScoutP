@@ -57,6 +57,38 @@ For a plain `.apk` you can sideload, set `"android": { "buildType": "apk" }` on 
 If a code won't scan, turn up the screen brightness. As a fallback, press the copy
 button on the Queue and paste the text into the Dashboard's paste box.
 
+## Getting the data onto a laptop
+
+**Over Wi-Fi (all files at once).** On the laptop, in the El ScoutP folder (not `mobile/`):
+
+```
+python receive.py
+```
+
+It prints the laptop's address and a 4-digit PIN. On the phone, open
+**Dashboard → Send to laptop**, tap **Find laptop** (or type the address), enter the
+PIN and tap **Connect**. After that, **Send to laptop** sends the team, match and
+pit CSVs plus a backup. They land in `received/<date>/` next to `receive.py`.
+
+- The phone and laptop must be on the same network. Venue Wi-Fi often stops
+  devices talking to each other. If so, turn on the phone's hotspot and join the
+  laptop to it.
+- The first time, Windows may ask whether to let Python through the firewall.
+  Allow it on **Private** networks.
+- It only needs Python 3, with nothing to install. It accepts only `.csv`, `.tsv` and `.json`
+  files, and only from a phone with the PIN. A new PIN is made each time it starts.
+  Use `--pin 1234` to keep one.
+
+**Bluetooth or Quick Share (one file at a time).** Tap **CSV** next to a table
+under Exports. In the share menu, pick **Bluetooth** or **Quick Share**. On Windows,
+first open *Settings → Bluetooth & devices → Send or receive files via Bluetooth →
+Receive files*. Quick Share needs Google's Quick Share app for Windows.
+
+## Camera permission
+
+The app asks for the camera the first time it opens. If someone taps "Don't
+allow", the Dashboard scanner shows an **Open Settings** button.
+
 ## Change the game each season
 
 Edit **`src/config/game.ts`**. It lists the match fields (with points and phase)

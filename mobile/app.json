@@ -20,7 +20,9 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": ["android.permission.CAMERA"]
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "output": "server",
@@ -49,8 +51,16 @@
         "expo-image-picker",
         {
           "photosPermission": "El ScoutP reads scouting QR codes from your photos.",
-          "cameraPermission": false,
+          "cameraPermission": "El ScoutP uses the camera to scan scouting QR codes.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
         }
       ]
     ],

@@ -11,9 +11,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { View, type ScrollViewInstance } from 'react-native';
 
 import { MATCH_FIELDS } from '@/config/game';
+import { EditBanner } from '@/features/forms/EditBanner';
 import { digitsOnly } from '@/features/forms/formData';
 import { useSubmitFlow } from '@/features/forms/useSubmitFlow';
-import { EditBanner } from '@/features/forms/EditBanner';
 import { makeId, normalizeRecord, nowSeconds, shortTitle, type RecordData, type ScoutRecord } from '@/lib/records';
 import { useStore } from '@/state/store';
 import { useTheme } from '@/state/theme';
@@ -268,7 +268,7 @@ export default function MatchScreen() {
                   mono
                   value={team}
                   onChangeText={(t) => set('team')(digitsOnly(t, 5))}
-                  placeholder="e.g. 12805"
+                  placeholder="e.g. 32205"
                   keyboardType="number-pad"
                   inputMode="numeric"
                   maxLength={5}

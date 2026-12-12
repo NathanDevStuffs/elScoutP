@@ -6,6 +6,7 @@ export const KEYS = {
   queue: 'elscoutp.queue.v1',
   dashboard: 'elscoutp.dashboard.v1',
   nextMatch: 'elscoutp.nextMatch',
+  laptop: 'elscoutp.laptop',
 } as const;
 
 export async function readJSON<T>(key: string, fallback: T): Promise<T> {

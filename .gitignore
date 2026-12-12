@@ -20,3 +20,6 @@ Thumbs.db
 
 # Claude local settings
 .claude/settings.local.json
+
+# Files sent from the app by receive.py
+received/

@@ -9,6 +9,7 @@ import { GAME } from '@/config/game';
 import { PitDirectory, Partners, Tiles } from '@/features/dashboard/Analysis';
 import { Rankings } from '@/features/dashboard/Rankings';
 import { ScannerCard } from '@/features/dashboard/Scanner';
+import { LaptopCard } from '@/features/dashboard/LaptopCard';
 import { ExportsCard, ScanLogCard } from '@/features/dashboard/SideCards';
 import { TeamSheet } from '@/features/dashboard/TeamSheet';
 import { computeTeams } from '@/lib/stats';
@@ -49,18 +50,21 @@ export default function DashboardScreen() {
       <Enter i={5}>
         <ExportsCard />
       </Enter>
+      <Enter i={6}>
+        <LaptopCard />
+      </Enter>
     </>
   );
 
   const main = (
     <>
-      <Enter i={wide ? 3 : 6}>
+      <Enter i={wide ? 3 : 7}>
         <Partners teams={teams} ourTeam={us} onOpen={setOpenTeam} />
       </Enter>
-      <Enter i={wide ? 4 : 7}>
+      <Enter i={wide ? 4 : 8}>
         <Rankings teams={teams} ourTeam={us} onOpen={setOpenTeam} />
       </Enter>
-      <Enter i={wide ? 5 : 8}>
+      <Enter i={wide ? 5 : 9}>
         <PitDirectory teams={teams} onOpen={setOpenTeam} />
       </Enter>
     </>

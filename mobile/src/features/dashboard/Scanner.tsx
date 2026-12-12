@@ -6,7 +6,7 @@ import { CameraView, scanFromURLAsync, useCameraPermissions, type BarcodeScannin
 import * as ImagePicker from 'expo-image-picker';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { buzz, useImport } from '@/features/dashboard/useImport';
 import { useStore, type LogStatus } from '@/state/store';
@@ -103,6 +103,8 @@ export function ScannerCard() {
   };
 
   const ring = flash ? { ok: c.ok, dup: c.warn, bad: c.bad }[flash] : null;
+  // Denied with "don't ask again": the only way back is the phone's Settings.
+  const blocked = Platform.OS !== 'web' && !!permission && !permission.granted && !permission.canAskAgain;
   const live = on && focused;
 
   return (
@@ -112,7 +114,7 @@ export function ScannerCard() {
           QR capture
         </T>
         <Button
-          label={on ? 'Stop camera' : 'Start camera'}
+          label={on ? 'Stop camera' : permission?.granted || Platform.OS === 'web' ? 'Start camera' : 'Allow camera'}
           icon="camera"
           size="sm"
           variant={on ? 'default' : 'accent'}
@@ -163,8 +165,11 @@ export function ScannerCard() {
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12 }}>
             <Icon name="qr" size={32} color={c.text3} />
             <T size={14} color="text2" center style={{ maxWidth: 260 }}>
-              Start the camera, then hold a scout&apos;s QR code inside the box.
+              {blocked
+                ? 'Camera access is off for El ScoutP. Turn it on in Settings → Permissions → Camera.'
+                : 'Start the camera, then hold a scout’s QR code inside the box.'}
             </T>
+            {blocked && !hint?.settings ? <Button label="Open Settings" size="sm" onPress={() => Linking.openSettings()} /> : null}
           </View>
         )}
       </View>
