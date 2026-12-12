@@ -41,6 +41,17 @@ export function ScannerCard() {
 
   useEffect(() => () => clearTimeout(flashTimer.current), []);
 
+  // Ask for the camera as soon as a lead opens the dashboard, so scanning is
+  // ready at the event. Scouts never get here, so they're never asked.
+  const askedCamera = useRef(false);
+  useEffect(() => {
+    if (Platform.OS === 'web' || askedCamera.current || !permission) return;
+    if (!permission.granted && permission.status === 'undetermined' && permission.canAskAgain) {
+      askedCamera.current = true;
+      requestPermission().catch(() => {});
+    }
+  }, [permission, requestPermission]);
+
   /** Coloured ring round the viewfinder + a buzz (the website flashes + beeps). */
   const feedback = (outcome: LogStatus) => {
     buzz(outcome);

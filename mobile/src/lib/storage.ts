@@ -7,6 +7,7 @@ export const KEYS = {
   dashboard: 'elscoutp.dashboard.v1',
   nextMatch: 'elscoutp.nextMatch',
   laptop: 'elscoutp.laptop',
+  pinGuard: 'elscoutp.pinGuard',
 } as const;
 
 export async function readJSON<T>(key: string, fallback: T): Promise<T> {

@@ -1,20 +1,25 @@
 /*
  * Dashboard — the website's dashboard.html: scan scouts' QR codes, then see
  * rankings, partner picks and pit sheets, and export everything.
+ * Locked behind "Who's logging in?" + a PIN (src/config/admins.ts).
  */
 import { useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 
+import type { AdminProfile } from '@/config/admins';
 import { GAME } from '@/config/game';
 import { PitDirectory, Partners, Tiles } from '@/features/dashboard/Analysis';
 import { Rankings } from '@/features/dashboard/Rankings';
 import { ScannerCard } from '@/features/dashboard/Scanner';
 import { LaptopCard } from '@/features/dashboard/LaptopCard';
+import { Avatar, DashboardLock } from '@/features/dashboard/LockScreen';
 import { ExportsCard, ScanLogCard } from '@/features/dashboard/SideCards';
 import { TeamSheet } from '@/features/dashboard/TeamSheet';
 import { computeTeams } from '@/lib/stats';
+import { useAdmin } from '@/state/admin';
 import { useStore } from '@/state/store';
 import { useTheme } from '@/state/theme';
+import { Button } from '@/ui/Buttons';
 import { Enter } from '@/ui/Enter';
 import { Input } from '@/ui/Field';
 import { Hero, Screen } from '@/ui/Screen';
@@ -23,7 +28,12 @@ import { radius } from '@/ui/tokens';
 
 const TWO_COLUMNS = 900;
 
-export default function DashboardScreen() {
+export default function DashboardRoute() {
+  const { admin, lock } = useAdmin();
+  return admin ? <DashboardScreen admin={admin} onLock={lock} /> : <DashboardLock />;
+}
+
+function DashboardScreen({ admin, onLock }: { admin: AdminProfile; onLock: () => void }) {
   const { c } = useTheme();
   const { width } = useWindowDimensions();
   const { records, ourTeam, setOurTeam, saveFailed } = useStore();
@@ -72,6 +82,9 @@ export default function DashboardScreen() {
 
   return (
     <Screen wide>
+      <Enter i={1}>
+        <SignedInBar admin={admin} onLock={onLock} />
+      </Enter>
       <Enter i={1}>
         <View
           style={{
@@ -128,5 +141,23 @@ export default function DashboardScreen() {
 
       <TeamSheet team={openTeam} teams={teams} ourTeam={us} onClose={() => setOpenTeam(null)} />
     </Screen>
+  );
+}
+
+/** Who's signed in, and a button to lock the dashboard again. */
+function SignedInBar({ admin, onLock }: { admin: AdminProfile; onLock: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <Avatar profile={admin} size={36} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <T size={12} color="text3">
+          Signed in as
+        </T>
+        <T size={15} w={600} numberOfLines={1}>
+          {admin.name}
+        </T>
+      </View>
+      <Button label="Lock" icon="lock" size="sm" accessibilityLabel="Lock the dashboard" onPress={onLock} />
+    </View>
   );
 }

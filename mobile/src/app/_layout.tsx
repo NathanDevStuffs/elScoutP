@@ -5,7 +5,6 @@ import { SpaceGrotesk_400Regular } from '@expo-google-fonts/space-grotesk/400Reg
 import { SpaceGrotesk_500Medium } from '@expo-google-fonts/space-grotesk/500Medium';
 import { SpaceGrotesk_600SemiBold } from '@expo-google-fonts/space-grotesk/600SemiBold';
 import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
-import { Camera } from 'expo-camera';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, ThemeProvider as NavigationTheme } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
@@ -13,9 +12,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AdminProvider } from '@/state/admin';
 import { StoreProvider, useStore } from '@/state/store';
 import { ThemeProvider, useTheme } from '@/state/theme';
 import { BottomBar } from '@/ui/BottomBar';
@@ -38,7 +37,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
         <StoreProvider>
-          <AppShell fontsReady={fontsLoaded || !!fontError} />
+          <AdminProvider>
+            <AppShell fontsReady={fontsLoaded || !!fontError} />
+          </AdminProvider>
         </StoreProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
@@ -57,17 +58,6 @@ function AppShell({ fontsReady }: { fontsReady: boolean }) {
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(c.bg).catch(() => {});
   }, [c.bg]);
-
-  // Ask for the camera the first time the app opens, so scanning works at the
-  // event without stopping to tap through a permission prompt. Only asks while
-  // the answer is still undecided; the Dashboard scanner handles "denied".
-  useEffect(() => {
-    if (!allReady || Platform.OS === 'web') return;
-    (async () => {
-      const now = await Camera.getCameraPermissionsAsync();
-      if (!now.granted && now.status === 'undetermined' && now.canAskAgain) await Camera.requestCameraPermissionsAsync();
-    })().catch(() => {});
-  }, [allReady]);
 
   if (!allReady) return null;
 

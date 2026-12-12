@@ -14,7 +14,7 @@ website dashboard can read each other's codes.
 | Pit | Pit scouting form with the same fields as the website; saves to the QR Queue | `pit.html` |
 | Match | Match form built from `src/config/game.ts`, with live points; saves to the QR Queue | `match.html` (empty on the site) |
 | Queue | Shows a QR code for each saved sheet. You can mark a sheet as scanned, delete it, or copy its text. Keeps the screen on | `queue.html` (empty on the site) |
-| Dashboard | Scan QR codes (camera, photo, or pasted text), then see rankings, partner picks and the pit directory, and export CSV or backups | `dashboard.html` |
+| Dashboard | Locked with a PIN for scouting leads. Scan QR codes (camera, photo, or pasted text), then see rankings, partner picks and the pit directory, and export CSV or backups | `dashboard.html` |
 
 Tap a tab, or drag the pill along the bottom bar (like the website). The sun/moon
 button switches between dark and light themes.
@@ -84,10 +84,33 @@ under Exports. In the share menu, pick **Bluetooth** or **Quick Share**. On Wind
 first open *Settings → Bluetooth & devices → Send or receive files via Bluetooth →
 Receive files*. Quick Share needs Google's Quick Share app for Windows.
 
+## Dashboard PIN lock
+
+The Dashboard opens on **Who's logging in?**. Pick your profile, then type your
+5-digit PIN. Setup, Pit, Match and Queue never need a PIN.
+
+- You stay signed in while the app is open, even when switching tabs. The
+  Dashboard locks again when you tap **Lock**, when the app is closed, or when
+  it has been in the background for more than 5 minutes.
+- After 5 wrong PINs, the keypad waits 30 seconds. Restarting the app doesn't
+  skip the wait.
+- The profiles live in **`src/config/admins.ts`**. PINs are stored as hashes, not as
+  the digits. To change a PIN or add a lead, run this in `mobile/` and paste the
+  printed hash into that file:
+
+  ```
+  npm run pin-hash -- <id> <pin>
+  ```
+
+- This keeps scouts out of the Dashboard. It isn't strong security: a 5-digit
+  PIN that is checked inside the app can be cracked by someone who digs through
+  the app's code.
+
 ## Camera permission
 
-The app asks for the camera the first time it opens. If someone taps "Don't
-allow", the Dashboard scanner shows an **Open Settings** button.
+The app asks for the camera the first time a lead opens the Dashboard. Scouts
+who never unlock it are never asked. If someone taps "Don't allow", the scanner
+shows an **Open Settings** button.
 
 ## Change the game each season
 
@@ -101,6 +124,7 @@ follow it. Keep the match field `key`s the same as the website's
 ```
 src/app/             One file per tab (expo-router): index = Setup, pit, match, queue, dashboard, _layout
 src/config/game.ts   ← EDIT EACH SEASON: fields, options, points
+src/config/admins.ts Who can open the Dashboard, and their PIN hashes
 src/lib/             QR format (records.ts), stats, CSV, sample data, storage, file sharing
 src/state/           Theme and app data (saved on the phone with AsyncStorage)
 src/ui/              Design system: tokens (colours from css/home.css), text, buttons,
